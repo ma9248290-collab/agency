@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AgencyOS v4.0 | المكتب الذكي 2.5D — EduTrack Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Cairo', 'system-ui', 'sans-serif'] } } }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { overscroll-behavior-y: none; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
+    .safe-bottom { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+    .nav-pill.active { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+    .mob-nav.active { color: #3b82f6; }
+    .mob-nav.active .mob-dot { opacity: 1; transform: scale(1); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .anim-up { animation: slideUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 safe-bottom transition-colors duration-200">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#0f172a]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 md:px-5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-sm shadow-md">
+          OS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm md:text-base font-black truncate">AgencyOS <span class="text-blue-500">v4.0</span></h1>
+            <span id="fbDot" class="h-2 w-2 rounded-full bg-amber-500 shrink-0" title="حالة فيسبوك"></span>
+          </div>
+          <p class="text-[10px] md:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+            <span id="hdrBrand">EduTrack</span> • <span id="hdrCount">8</span> موظفين • <span id="hdrAi">Groq</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleTheme()" id="themeBtn" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2 text-xs font-bold hover:opacity-80" title="تبديل الوضع الليلي/النهاري">☀️</button>
+        <button onclick="syncFacebookData()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-bold hover:opacity-80" title="تحديث فيسبوك">🔄</button>
+        <button onclick="openSettings()" class="rounded-xl bg-blue-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-blue-700">⚙️ <span class="hidden sm:inline">الإعدادات</span></button>
+      </div>
+    </div>
+
+    <!-- DESKTOP TABS (Hidden on Mobile, replaced by Bottom Bar) -->
+    <div class="hidden md:flex mx-auto max-w-7xl gap-2 overflow-x-auto px-5 pb-2.5">
+      <button onclick="switchTab('office')" id="dtab-office" class="nav-pill active rounded-xl px-4 py-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300">🏢 1. المكتب 2.5D</button>
+      <button onclick="switchTab('waiting')" id="dtab-waiting" class="nav-pill rounded-xl px-4 py-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300">⏳ 2. بانتظار موافقتي (<span class="cnt-waiting">0</span>)</button>
+      <button onclick="switchTab('tasks')" id="dtab-tasks" class="nav-pill rounded-xl px-4 py-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300">📋 3. التاسكات (<span class="cnt-tasks">0</span>)</button>
+      <button onclick="switchTab('studio')" id="dtab-studio" class="nav-pill rounded-xl px-4 py-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300">🎨 4. البوسترات والريلز</button>
+      <button onclick="switchTab('company')" id="dtab-company" class="nav-pill rounded-xl px-4 py-1.5 text-xs font-extrabold text-slate-600 dark:text-slate-300">🏛️ 5. الشركة والـ HR والقواعد</button>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-md rounded-2xl bg-slate-900 dark:bg-blue-600 px-4 py-3 text-center text-xs font-extrabold text-white shadow-2xl anim-up"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="mx-auto max-w-7xl px-3 pt-3 md:px-5 md:pt-5">
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: 2.5D ISOMETRIC OFFICE + DIRECT AGENT CHAT      -->
+    <!-- ===================================================== -->
+    <section id="view-office" class="space-y-4">
+      <!-- Quick Command Strip -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="runDailyStandup()" class="shrink-0 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm">☀️ الاجتماع الصباحي (Standup)</button>
+        <button onclick="openMeetingRoom()" class="shrink-0 rounded-xl bg-gradient-to-l from-indigo-600 to-blue-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm">🤝 اجتماع جماعي لايف</button>
+        <button onclick="openDirectChat('tariq')" class="shrink-0 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-3.5 py-2 text-xs font-extrabold text-blue-700 dark:text-blue-300">👔 كلم أ/ طارق</button>
+        <button onclick="switchTab('waiting')" class="shrink-0 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-2 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">⏳ الموافقات (<span class="cnt-waiting">0</span>)</button>
+      </div>
+
+      <!-- 2.5D Isometric Canvas Card -->
+      <div class="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-2 shadow-lg">
+        <div class="mb-2 flex items-center justify-between px-2 pt-1">
+          <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">👆 اضغط على أي موظف في المكتب عشان تفتح شات خاص معاه فوراً</span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-500">● 2.5D LIVE</span>
+        </div>
+        <canvas id="isoCanvas" width="900" height="520" class="w-full rounded-2xl block cursor-pointer touch-manipulation"></canvas>
+      </div>
+
+      <!-- Horizontal Agent Roster (Super Easy Tap on Phone!) -->
+      <div>
+        <h3 class="mb-2 px-1 text-xs font-black text-slate-500 dark:text-slate-400">فريقك المتاح الآن (اضغط للتحدث مباشرة):</h3>
+        <div id="agentStrip" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+      </div>
+
+      <!-- Live Standup / Activity Card -->
+      <div id="standupCard" class="hidden rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 anim-up">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="text-xs font-black text-amber-800 dark:text-amber-300">☀️ ملخص الاجتماع الصباحي (Daily Standup)</h3>
+          <button onclick="document.getElementById('standupCard').classList.add('hidden')" class="text-xs font-bold text-slate-400">✕</button>
+        </div>
+        <div id="standupContent" class="whitespace-pre-wrap text-xs font-semibold leading-6 text-slate-700 dark:text-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: WAITING FOR ME (UNIFIED APPROVALS)             -->
+    <!-- ===================================================== -->
+    <section id="view-waiting" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4">
+        <h2 class="text-base font-black">⏳ بانتظار موافقتي (Waiting for Me)</h2>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">كل البوستات والبوسترات الجاهزة للنشر، الكومنتات المنتظرة الرد، وترشيحات التوظيف في مكان واحد بضغطة زر</p>
+      </div>
+
+      <div id="waitingList" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: CUSTOM TASKS BOARD                             -->
+    <!-- ===================================================== -->
+    <section id="view-tasks" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 space-y-3">
+        <h2 class="text-sm font-black">📋 إسناد تاسك مخصص لموظف</h2>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <select id="taskAssignee" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 text-xs font-extrabold"></select>
+          <select id="taskType" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 text-xs font-bold">
+            <option value="detailed">تقرير / خطة / سكريبت مفصل</option>
+            <option value="post_poster">بوست + بوستر جاهز للنشر</option>
+          </select>
+        </div>
+        <input id="taskTitle" type="text" placeholder="عنوان التاسك (مثلاً: خطة إعلانات ممولة لباقة مدى الحياة)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs font-semibold" />
+        <textarea id="taskDetails" rows="2" placeholder="تفاصيل إضافية (اختياري)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs font-semibold"></textarea>
+        <button id="assignTaskBtn" onclick="assignCustomTask()" class="w-full rounded-xl bg-blue-600 py-3 text-xs font-extrabold text-white shadow-md hover:bg-blue-700">🚀 إسناد وتشغيل الموظف فوراً</button>
+      </div>
+
+      <div id="tasksFeed" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: PRO POSTER & REELS STUDIO                      -->
+    <!-- ===================================================== -->
+    <section id="view-studio" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-black">🎨 استوديو البوسترات والريلز</h2>
+          <label class="cursor-pointer rounded-xl border border-dashed border-blue-400 bg-blue-500/10 px-3 py-1.5 text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
+            📸 ارفع سكرين شوت EduTrack
+            <input id="shotUpload" type="file" accept="image/*" class="hidden" onchange="handleShotUpload(event)" />
+          </label>
+        </div>
+        <span id="shotBadge" class="hidden text-[11px] font-bold text-emerald-500">✓ تم إرفاق سكرين شوت</span>
+
+        <input id="studioTopic" type="text" placeholder="موضوع البوست أو الريلز (مثلاً: الحضور بالباركود)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="posterLayout" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 text-xs font-bold">
+            <option value="mockup">عرض شاشة EduTrack</option>
+            <option value="checklist">كارت 3 مميزات</option>
+            <option value="bold">تايبوجرافي خاطف</option>
+          </select>
+          <select id="posterTheme" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 text-xs font-bold">
+            <option value="royal">أزرق ملكي</option>
+            <option value="midnight">كحلي وذهبي</option>
+            <option value="emerald">أخضر زمردي</option>
+            <option value="purple">بنفسجي إبداعي</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="createStudioPost()" class="rounded-xl bg-blue-600 py-2.5 text-xs font-extrabold text-white">🎨 توليد بوست + بوستر</button>
+          <button onclick="createStudioReel()" class="rounded-xl bg-purple-600 py-2.5 text-xs font-extrabold text-white">🎬 سكريبت ريلز</button>
+        </div>
+      </div>
+
+      <div id="studioGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 5: COMPANY (HR, TRAINER, GUARDRAILS, FB ANALYTICS)-->
+    <!-- ===================================================== -->
+    <section id="view-company" class="hidden space-y-4">
+      <!-- Sub-tabs inside Company for clean mobile UX -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="switchCompSub('hr')" id="csub-hr" class="csub-btn shrink-0 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white">👥 الفريق والـ HR والتدريب</button>
+        <button onclick="switchCompSub('rules')" id="csub-rules" class="csub-btn shrink-0 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-extrabold">🛡️ القواعد والمحظورات</button>
+        <button onclick="switchCompSub('fb')" id="csub-fb" class="csub-btn shrink-0 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-extrabold">📊 أرقام وكومنتات فيسبوك</button>
+      </div>
+
+      <!-- SUB 1: HR & TRAINER -->
+      <div id="cview-hr" class="space-y-4">
+        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-white dark:bg-[#0f172a] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black">🧠 التوظيف الذكي واحتياجات الشركة (أ/ سارة)</h3>
+            <button onclick="analyzeCompanyNeeds()" id="needsBtn" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-[11px] font-extrabold text-white">🔍 حلّل احتياجات الشركة</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="hrNeedInput" type="text" placeholder="محتاج تعيّن تخصص إيه؟ (مثلاً: موشن جرافيك)..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold" />
+            <button onclick="askSaraCandidates()" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-extrabold text-white">رشّحيلي</button>
+          </div>
+          <div id="hrCandidatesBox" class="space-y-2.5"></div>
+        </div>
+
+        <div id="hrTeamGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+      </div>
+
+      <!-- SUB 2: GUARDRAILS & RULES (FROM SUD-AI REFERENCE!) -->
+      <div id="cview-rules" class="hidden space-y-4">
+        <div class="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#0f172a] p-4 space-y-3">
+          <h3 class="text-sm font-black text-rose-600 dark:text-rose-400">🛡️ قائمة المحظورات والقواعد الصارمة (Guardrails)</h3>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">أي قاعدة تضيفها هنا بتتطبق أوتوماتيك على كل موظف في الشركة قبل ما يكتب بوست أو يرد على عميل.</p>
+          <div class="flex gap-2">
+            <input id="newRuleInput" type="text" placeholder="مثلاً: ممنوع ذكر أي خصم غير معتمد أو وعود غير موجودة في EduTrack..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs font-semibold" />
+            <button onclick="addGuardrail()" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white">+ إضافة</button>
+          </div>
+          <div id="rulesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- SUB 3: FACEBOOK REAL STATS & COMMENTS -->
+      <div id="cview-fb" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4">
+            <p class="text-[11px] font-bold text-slate-500">المتابعين</p>
+            <p id="stFollowers" class="mt-1 text-2xl font-black text-blue-500">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4">
+            <p class="text-[11px] font-bold text-slate-500">الإعجابات</p>
+            <p id="stFans" class="mt-1 text-2xl font-black text-emerald-500">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4">
+            <p class="text-[11px] font-bold text-slate-500">البوستات</p>
+            <p id="stPosts" class="mt-1 text-2xl font-black text-purple-500">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4">
+            <p class="text-[11px] font-bold text-slate-500">الكومنتات</p>
+            <p id="stComments" class="mt-1 text-2xl font-black text-amber-500">0</p>
+          </div>
+        </div>
+        <button onclick="syncFacebookData()" class="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-extrabold text-white">🔄 مزامنة أرقام وكومنتات بيدج EduTrack الآن</button>
+        <div id="fbCommentsBox" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md px-2 py-1.5">
+    <div class="grid grid-cols-5 gap-1 text-center">
+      <button onclick="switchTab('office')" id="mtab-office" class="mob-nav active flex flex-col items-center py-1 text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🏢</span><span>المكتب</span>
+      </button>
+      <button onclick="switchTab('waiting')" id="mtab-waiting" class="mob-nav relative flex flex-col items-center py-1 text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">⏳</span><span>موافقات</span>
+        <span class="cnt-waiting absolute top-0.5 right-3 rounded-full bg-rose-500 px-1.5 text-[9px] text-white">0</span>
+      </button>
+      <button onclick="switchTab('tasks')" id="mtab-tasks" class="mob-nav flex flex-col items-center py-1 text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">📋</span><span>تاسكات</span>
+      </button>
+      <button onclick="switchTab('studio')" id="mtab-studio" class="mob-nav flex flex-col items-center py-1 text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🎨</span><span>بوسترات</span>
+      </button>
+      <button onclick="switchTab('company')" id="mtab-company" class="mob-nav flex flex-col items-center py-1 text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🏛️</span><span>الشركة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- DIRECT 1-ON-1 AGENT CHAT MODAL (TAP ANY EMPLOYEE!) -->
+  <div id="directChatModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm sm:p-4">
+    <div class="flex h-[88vh] sm:h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-2xl anim-up">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 p-4">
+        <div class="flex items-center gap-3">
+          <div id="dcAvatar" class="flex h-10 w-10 items-center justify-center rounded-2xl text-white font-black text-sm shadow">ط</div>
+          <div>
+            <h3 id="dcName" class="text-sm font-black">أ/ طارق</h3>
+            <p id="dcRole" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">المدير التنفيذي</p>
+          </div>
+        </div>
+        <button onclick="closeDirectChat()" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-extrabold">إغلاق ✕</button>
+      </div>
+      <div id="dcSkillsBar" class="flex gap-1.5 overflow-x-auto border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 px-4 py-2"></div>
+      <div id="dcFeed" class="flex-1 space-y-3 overflow-y-auto p-4"></div>
+      <form onsubmit="sendDirectMessage(event)" class="border-t border-slate-200 dark:border-slate-800 p-3 flex gap-2">
+        <input id="dcInput" type="text" placeholder="اتكلم مع الموظف مباشرة أو اديله أمر..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold focus:outline-none" />
+        <button id="dcSendBtn" type="submit" class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-extrabold text-white">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIVE GROUP MEETING MODAL -->
+  <div id="meetingModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm sm:p-4">
+    <div class="flex h-[88vh] sm:h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-2xl anim-up">
+      <div class="flex items-center justify-between bg-gradient-to-l from-indigo-600 to-blue-700 p-4 text-white">
+        <div>
+          <h3 class="text-sm font-black">🤝 غرفة الاجتماعات الحية — نقاش جماعي</h3>
+          <p class="text-[11px] text-blue-100">اتكلم مع كل الموظفين سوا وكل واحد هيرد من تخصصه</p>
+        </div>
+        <button onclick="closeMeetingRoom()" class="rounded-xl bg-white/15 px-3 py-1.5 text-xs font-extrabold">إنهاء ✕</button>
+      </div>
+      <div id="meetingFeed" class="flex-1 space-y-3 overflow-y-auto p-4"></div>
+      <form onsubmit="sendMeetingMsg(event)" class="border-t border-slate-200 dark:border-slate-800 p-3 flex gap-2">
+        <input id="meetingInput" type="text" placeholder="اطرح موضوع الاجتماع هنا..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold" />
+        <button id="meetingBtn" type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white">تحدث</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm sm:p-4">
+    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 p-5 shadow-2xl anim-up">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="text-sm font-black">⚙️ إعدادات الربط (Groq / Gemini / Meta)</h3>
+        <button onclick="closeSettings()" class="text-sm font-bold text-slate-400">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold">محرك الـ AI</label>
+            <select id="cfgProvider" onchange="toggleProv()" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-bold">
+              <option value="groq">Groq API (مجاني وسريع)</option>
+              <option value="gemini">Google Gemini API</option>
+            </select>
+          </div>
+          <div id="boxGroqModel">
+            <label class="font-bold">موديل Groq</label>
+            <select id="cfgGroqModel" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-bold">
+              <option value="qwen/qwen3.8-27b">Qwen 3.8 27B (عربي ممتاز)</option>
+              <option value="openai/gpt-oss-120b">GPT-OSS 120B (الأقوى)</option>
+              <option value="openai/gpt-oss-20b">GPT-OSS 20B (الأسرع)</option>
+            </select>
+          </div>
+          <div id="boxGeminiModel" class="hidden">
+            <label class="font-bold">موديل Gemini</label>
+            <select id="cfgGeminiModel" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-bold">
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            </select>
+          </div>
+        </div>
+        <div id="boxGroqKey">
+          <label class="font-bold">Groq API Key</label>
+          <input id="cfgGroqKey" type="password" placeholder="gsk_..." class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5" />
+        </div>
+        <div id="boxGeminiKey" class="hidden">
+          <label class="font-bold">Gemini API Key</label>
+          <input id="cfgGeminiKey" type="password" placeholder="AIza..." class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5" />
+        </div>
+        <hr class="border-slate-200 dark:border-slate-800" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold">Facebook Page ID</label>
+            <input id="cfgPageId" type="text" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold">اسم البراند</label>
+            <input id="cfgBrandName" type="text" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold">Meta Page Access Token</label>
+          <input id="cfgMetaToken" type="password" placeholder="EAAG..." class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5" />
+        </div>
+        <div>
+          <label class="font-bold">ذاكرة سيستم EduTrack</label>
+          <textarea id="cfgBrandInfo" rows="4" class="mt-1 w-full rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5"></textarea>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeSettings()" class="rounded-xl border dark:border-slate-700 px-4 py-2 text-xs font-bold">إلغاء</button>
+        <button onclick="saveSettings()" class="rounded-xl bg-blue-600 px-5 py-2 text-xs font-extrabold text-white">💾 حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="posterCanvas" width="1080" height="1080" class="hidden"></canvas>
+
+<script>
+// ==========================================================
+// AgencyOS v4.0 — Mobile-First 2.5D Isometric Engine
+// ==========================================================
+const DEFAULT_BRAND = `اسم المنصة: EduTrack Pro (إديوتراك برو)
+المميزات: نظام سحابي لإدارة السناتر والمدرسين والطلاب، حضور وغياب بالباركود أوفلاين وأونلاين، إشعارات واتساب تلقائية لولي الأمر، مولد امتحانات AI وطباعة A4، منصة فيديوهات وامتحانات أونلاين، وإدارة مالية كاملة.
+الأسعار: شهري 350 ج | سنوي VIP 2800 ج | مدى الحياة 5500 ج.
+واتساب الحجز والتفعيل: 01288599712`;
+
+const DEFAULT_RULES = [
+  "مخاطبة المدرسين دائماً باحترام بلقب «مستر» أو «أستاذنا» باللهجة المصرية المهنية.",
+  "ممنوع تماماً تقديم أي خصم أو سعر مختلف عن الأسعار الرسمية (350 شهري / 2800 سنوي / 5500 مدى الحياة).",
+  "أي بوست أو رد لازم ينتهي بدعوة واضحة للتواصل على واتساب 01288599712."
+];
+
+const DEFAULT_AGENTS = [
+  { id: "tariq",  name: "أ/ طارق",  role: "المدير التنفيذي (CEO)",    dept: "ceo",       color: "#3b82f6", gx: 1, gy: 1, skills: ["تخطيط استراتيجي", "إدارة التيم"], tasksDone: 12, core: true },
+  { id: "sara",   name: "أ/ سارة",  role: "مديرة الـ HR والتوظيف",    dept: "hr",        color: "#a855f7", gx: 4, gy: 1, skills: ["استقطاب كفاءات", "تقييم أداء"], tasksDone: 8, core: true },
+  { id: "noor",   name: "أ/ نور",   role: "مدربة المهارات (Trainer)", dept: "hr",        color: "#ec4899", gx: 6, gy: 1, skills: ["تطوير Skills", "تحسين البرومبتات"], tasksDone: 5, core: true },
+  { id: "omar",   name: "م/ عمر",   role: "مدير المحتوى (Copywriter)",dept: "content",   color: "#10b981", gx: 1, gy: 4, skills: ["كتابة AIDA", "Hooks بيعية"], tasksDone: 6, core: false },
+  { id: "ziad",   name: "م/ زياد",  role: "مصمم البوسترات",           dept: "content",   color: "#06b6d4", gx: 3, gy: 4, skills: ["تصميم 1080×1080", "هوية بصرية"], tasksDone: 5, core: false },
+  { id: "yara",   name: "م/ يارا",  role: "مخرجة الريلز والموشن",     dept: "content",   color: "#f43f5e", gx: 5, gy: 4, skills: ["سكريبتات 30 ثانية", "ستوري بورد"], tasksDone: 4, core: false },
+  { id: "salma",  name: "أ/ سلمى",  role: "الكومنتات والمبيعات",      dept: "community", color: "#ef4444", gx: 2, gy: 6, skills: ["إقناع المدرسين", "ردود سريعة"], tasksDone: 7, core: false },
+  { id: "kareem", name: "م/ كريم",  role: "الإعلانات والنمو",         dept: "growth",    color: "#f59e0b", gx: 5, gy: 6, skills: ["Media Buying", "تحليل KPIs"], tasksDone: 4, core: false }
+];
+
+const state = {
+  dark: localStorage.getItem("v4_dark") !== "false",
+  provider: localStorage.getItem("aos_provider") || "groq",
+  groqKey: localStorage.getItem("aos_groqKey") || "",
+  groqModel: localStorage.getItem("aos_groqModel") || "qwen/qwen3.8-27b",
+  geminiKey: localStorage.getItem("aos_geminiKey") || "",
+  geminiModel: localStorage.getItem("aos_geminiModel") || "gemini-3.8-flash",
+  pageId: localStorage.getItem("aos_pageId") || "1112346711967235",
+  brandName: localStorage.getItem("aos_brandName") || "EduTrack",
+  metaToken: localStorage.getItem("aos_metaToken") || "",
+  brandInfo: localStorage.getItem("aos_brandInfo") || DEFAULT_BRAND,
+  rules: JSON.parse(localStorage.getItem("v4_rules") || "null") || [...DEFAULT_RULES],
+  agents: JSON.parse(localStorage.getItem("v4_agents") || "null") || structuredClone(DEFAULT_AGENTS),
+  directChats: JSON.parse(localStorage.getItem("v4_chats") || "{}"),
+  drafts: JSON.parse(localStorage.getItem("aos_drafts") || "[]"),
+  tasks: JSON.parse(localStorage.getItem("aos_tasks") || "[]"),
+  candidates: [],
+  comments: [],
+  metrics: { followers: 0, fans: 0, posts: 0 },
+  meetingHistory: [],
+  activeChatAgentId: null,
+  uploadedShot: null
+};
+
+function persist() {
+  localStorage.setItem("v4_dark", state.dark);
+  localStorage.setItem("v4_rules", JSON.stringify(state.rules));
+  localStorage.setItem("v4_agents", JSON.stringify(state.agents));
+  localStorage.setItem("v4_chats", JSON.stringify(state.directChats));
+  localStorage.setItem("aos_drafts", JSON.stringify(state.drafts.slice(0, 20)));
+  localStorage.setItem("aos_tasks", JSON.stringify(state.tasks.slice(0, 30)));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.add("hidden"), 4000);
+}
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.documentElement.classList.toggle("dark", state.dark);
+  document.getElementById("themeBtn").textContent = state.dark ? "☀️" : "🌙";
+  persist();
+}
+if (!state.dark) { document.documentElement.classList.remove("dark"); document.getElementById("themeBtn").textContent = "🌙"; }
+
+// ==========================================================
+// 2. 2.5D ISOMETRIC OFFICE RENDERER (TAP-FRIENDLY!)
+// ==========================================================
+const ISO_ORIGIN_X = 450;
+const ISO_ORIGIN_Y = 95;
+const TILE_W = 54;
+const TILE_H = 27;
+const screenHitboxes = [];
+let tick = 0;
+
+function toIso(gx, gy) {
+  return {
+    x: ISO_ORIGIN_X + (gx - gy) * TILE_W,
+    y: ISO_ORIGIN_Y + (gx + gy) * TILE_H
+  };
+}
+
+function drawIsoTile(ctx, gx, gy, fill, stroke) {
+  const p = toIso(gx, gy);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(p.x + TILE_W, p.y + TILE_H);
+  ctx.lineTo(p.x, p.y + TILE_H * 2);
+  ctx.lineTo(p.x - TILE_W, p.y + TILE_H);
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+
+function drawIsoDesk(ctx, gx, gy, dark) {
+  const p = toIso(gx, gy);
+  const deskTop = dark ? "#1e293b" : "#d6b892";
+  const deskSide = dark ? "#0f172a" : "#b08d63";
+  // Desk top diamond
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y - 4);
+  ctx.lineTo(p.x + 34, p.y + 13);
+  ctx.lineTo(p.x, p.y + 30);
+  ctx.lineTo(p.x - 34, p.y + 13);
+  ctx.closePath();
+  ctx.fillStyle = deskTop; ctx.fill();
+  ctx.strokeStyle = dark ? "#334155" : "#9c7a52"; ctx.lineWidth = 1.2; ctx.stroke();
+  // Extruded front thickness
+  ctx.fillStyle = deskSide;
+  ctx.beginPath();
+  ctx.moveTo(p.x - 34, p.y + 13); ctx.lineTo(p.x, p.y + 30); ctx.lineTo(p.x, p.y + 38); ctx.lineTo(p.x - 34, p.y + 21); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(p.x + 34, p.y + 13); ctx.lineTo(p.x, p.y + 30); ctx.lineTo(p.x, p.y + 38); ctx.lineTo(p.x + 34, p.y + 21); ctx.closePath(); ctx.fill();
+  // Glowing Monitor
+  ctx.fillStyle = "#020617";
+  ctx.fillRect(p.x - 14, p.y - 12, 28, 16);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(p.x - 12, p.y - 10, 24, 11);
+}
+
+function startIsoOffice() {
+  const canvas = document.getElementById("isoCanvas");
+  const ctx = canvas.getContext("2d");
+
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    for (let i = screenHitboxes.length - 1; i >= 0; i--) {
+      const h = screenHitboxes[i];
+      if (Math.hypot(mx - h.x, my - h.y) <= 32) {
+        openDirectChat(h.id);
+        return;
+      }
+    }
+  });
+
+  function render() {
+    tick++;
+    const dark = state.dark;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background
+    ctx.fillStyle = dark ? "#070d19" : "#e8eff8";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Isometric Floor Grid (8x8)
+    for (let x = 0; x < 8; x++) {
+      for (let y = 0; y < 8; y++) {
+        let tileCol = dark ? ((x + y) % 2 === 0 ? "#111c33" : "#0e172a") : ((x + y) % 2 === 0 ? "#f8fafc" : "#eef2f8");
+        if (x < 3 && y < 3) tileCol = dark ? "#142240" : "#dbeafe"; // CEO Zone
+        if (x >= 3 && y < 3) tileCol = dark ? "#1e1638" : "#f3e8ff"; // HR & Trainer Zone
+        drawIsoTile(ctx, x, y, tileCol, dark ? "rgba(56,189,248,0.08)" : "rgba(148,163,184,0.25)");
+      }
+    }
+
+    // Zone Labels
+    ctx.font = "800 12px Cairo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = dark ? "#60a5fa" : "#1d4ed8";
+    const ceoLbl = toIso(1, 0); ctx.fillText("الإدارة (CEO)", ceoLbl.x, ceoLbl.y + 8);
+    ctx.fillStyle = dark ? "#c084fc" : "#7e22ce";
+    const hrLbl = toIso(5, 0); ctx.fillText("HR والتدريب", hrLbl.x, hrLbl.y + 8);
+    ctx.fillStyle = dark ? "#34d399" : "#047857";
+    const cntLbl = toIso(0, 5); ctx.fillText("المحتوى والتصميم", cntLbl.x - 10, cntLbl.y + 14);
+    ctx.fillStyle = dark ? "#fbbf24" : "#b45309";
+    const grwLbl = toIso(6, 7); ctx.fillText("النمو والمبيعات", grwLbl.x, grwLbl.y + 18);
+
+    // Draw Desks & Agents sorted by depth (gx + gy)
+    screenHitboxes.length = 0;
+    const sorted = [...state.agents].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+    sorted.forEach((a, i) => {
+      drawIsoDesk(ctx, a.gx, a.gy, dark);
+      const p = toIso(a.gx, a.gy);
+      const bob = Math.sin(tick * 0.06 + i) * 2;
+      const ax = p.x;
+      const ay = p.y - 6 + bob;
+
+      // Glow ring
+      ctx.fillStyle = a.color + "33";
+      ctx.beginPath(); ctx.ellipse(ax, ay + 18, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Avatar Body
+      ctx.fillStyle = a.color;
+      ctx.beginPath(); ctx.roundRect(ax - 13, ay - 2, 26, 18, 9); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
+      // Head
+      ctx.fillStyle = "#fcd5b5";
+      ctx.beginPath(); ctx.arc(ax, ay - 9, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(ax, ay - 12, 10, Math.PI, 0); ctx.fill();
+
+      // Name Badge
+      ctx.font = "800 11px Cairo, sans-serif";
+      const w = ctx.measureText(a.name).width + 16;
+      ctx.fillStyle = dark ? "rgba(15,23,42,0.92)" : "#ffffff";
+      ctx.strokeStyle = a.color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(ax - w / 2, ay + 18, w, 20, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
+      ctx.fillText(a.name, ax, ay + 32);
+
+      screenHitboxes.push({ id: a.id, x: ax, y: ay });
+    });
+
+    requestAnimationFrame(render);
+  }
+  render();
+}
+
+// ==========================================================
+// 3. AI ENGINE (INJECTS GUARDRAILS & AGENT SKILLS!)
+// ==========================================================
+function getGuardrailsBlock() {
+  return `\n=== قواعد ومحظورات الشركة الصارمة (يجب الالتزام بها 100%) ===\n` +
+    state.rules.map((r, i) => `${i + 1}. ${r}`).join("\n");
+}
+
+async function callAI(systemPrompt, userPrompt, jsonMode = false) {
+  const fullSystem = `${systemPrompt}\n\n=== بيانات EduTrack ===\n${state.brandInfo}${getGuardrailsBlock()}`;
+
+  if (state.provider === "groq") {
+    if (!state.groqKey) { openSettings(); throw new Error("أدخل Groq API Key من الإعدادات أولاً."); }
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey}` },
+      body: JSON.stringify({
+        model: state.groqModel,
+        temperature: jsonMode ? 0.3 : 0.7,
+        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+        messages: [{ role: "system", content: fullSystem }, { role: "user", content: userPrompt }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error?.message || "خطأ Groq");
+    return data.choices?.[0]?.message?.content || "";
+  }
+
+  if (!state.geminiKey) { openSettings(); throw new Error("أدخل Gemini API Key من الإعدادات أولاً."); }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.geminiModel}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: fullSystem }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: { temperature: jsonMode ? 0.3 : 0.7, ...(jsonMode ? { responseMimeType: "application/json" } : {}) }
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error?.message || "خطأ Gemini");
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+
+// ==========================================================
+// 4. DIRECT 1-ON-1 AGENT CHAT & DAILY STANDUP
+// ==========================================================
+function openDirectChat(agentId) {
+  const ag = state.agents.find(a => a.id === agentId);
+  if (!ag) return;
+  state.activeChatAgentId = agentId;
+  if (!state.directChats[agentId]) {
+    state.directChats[agentId] = [{ sender: "agent", text: `أهلاً يا ريس! أنا ${ag.name} (${ag.role}). جاهز أسمعك وأنفّذ أي تاسك فوراً.` }];
+  }
+  document.getElementById("dcAvatar").style.background = ag.color;
+  document.getElementById("dcAvatar").textContent = ag.name.split(" ")[1]?.[0] || ag.name[0];
+  document.getElementById("dcName").textContent = ag.name;
+  document.getElementById("dcRole").textContent = ag.role;
+  document.getElementById("dcSkillsBar").innerHTML =
+    `<span class="text-[10px] font-bold text-slate-400">المهارات:</span>` +
+    (ag.skills || []).map(s => `<span class="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-500 whitespace-nowrap">⚡ ${s}</span>`).join("");
+
+  renderDirectFeed();
+  const m = document.getElementById("directChatModal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+
+function closeDirectChat() {
+  const m = document.getElementById("directChatModal");
+  m.classList.add("hidden"); m.classList.remove("flex");
+}
+
+function renderDirectFeed() {
+  const feed = document.getElementById("dcFeed");
+  const msgs = state.directChats[state.activeChatAgentId] || [];
+  feed.innerHTML = msgs.map(m => `
+    <div class="flex ${m.sender === "user" ? "justify-end" : "justify-start"}">
+      <div class="max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-xs font-semibold leading-relaxed ${m.sender === "user" ? "bg-blue-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100"}">${m.text}</div>
+    </div>
+  `).join("");
+  feed.scrollTop = feed.scrollHeight;
+}
+
+async function sendDirectMessage(e) {
+  e.preventDefault();
+  const inp = document.getElementById("dcInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+
+  const ag = state.agents.find(a => a.id === state.activeChatAgentId);
+  state.directChats[ag.id].push({ sender: "user", text: txt });
+  renderDirectFeed();
+
+  const btn = document.getElementById("dcSendBtn");
+  btn.disabled = true; btn.textContent = "...";
+  try {
+    const reply = await callAI(
+      `أنت ${ag.name}، وظيفتك: ${ag.role}. مهاراتك الحالية: ${(ag.skills || []).join("، ")}. رد على صاحب الشركة (الريس) مباشرة باللهجة المصرية المهنية وبإجابات عملية مركزة في تخصصك.`,
+      txt
+    );
+    state.directChats[ag.id].push({ sender: "agent", text: reply });
+    ag.tasksDone = (ag.tasksDone || 0) + 1;
+    persist(); renderDirectFeed(); renderAll();
+  } catch (err) {
+    state.directChats[ag.id].push({ sender: "agent", text: "⚠️ " + err.message });
+    renderDirectFeed();
+  } finally { btn.disabled = false; btn.textContent = "إرسال"; }
+}
+
+async function runDailyStandup() {
+  const card = document.getElementById("standupCard");
+  const box = document.getElementById("standupContent");
+  card.classList.remove("hidden");
+  box.textContent = "⏳ التيم كله بيحضر الاجتماع الصباحي (Daily Standup)...";
+  try {
+    const roster = state.agents.map(a => `- ${a.name} (${a.role})`).join("\n");
+    const res = await callAI(
+      `أنت منسق الاجتماع الصباحي (Daily Standup) لوكالة EduTrack. اكتب ملخص سريع وعملي بالمصري: كل موظف من القائمة يقول في سطر واحد هينجز إيه النهاردة لزيادة اشتراكات EduTrack.`,
+      `الفريق:\n${roster}`
+    );
+    box.textContent = res;
+  } catch (err) { box.textContent = "⚠️ " + err.message; }
+}
+
+// ==========================================================
+// 5. GROUP MEETING ROOM
+// ==========================================================
+function openMeetingRoom() {
+  const m = document.getElementById("meetingModal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+  if (!state.meetingHistory.length) {
+    state.meetingHistory.push({ name: "أ/ طارق", color: "#3b82f6", text: "أهلاً يا ريس! التيم كله معاك في الاجتماع دلوقتي. اطرح الموضوع ونتناقش سوا!" });
+  }
+  renderMeeting();
+}
+function closeMeetingRoom() { const m = document.getElementById("meetingModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
+function renderMeeting() {
+  const f = document.getElementById("meetingFeed");
+  f.innerHTML = state.meetingHistory.map(m => `
+    <div class="flex ${m.isUser ? "justify-end" : "justify-start"}">
+      <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs font-semibold leading-relaxed ${m.isUser ? "bg-blue-600 text-white" : "bg-slate-100 dark:bg-slate-800"}">
+        ${!m.isUser ? `<div class="mb-1 text-[10px] font-black" style="color:${m.color}">${m.name}</div>` : ""}
+        <div class="whitespace-pre-wrap">${m.text}</div>
+      </div>
+    </div>
+  `).join("");
+  f.scrollTop = f.scrollHeight;
+}
+async function sendMeetingMsg(e) {
+  e.preventDefault();
+  const inp = document.getElementById("meetingInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  state.meetingHistory.push({ isUser: true, text: txt });
+  renderMeeting();
+  const btn = document.getElementById("meetingBtn");
+  btn.disabled = true; btn.textContent = "...";
+  try {
+    const roster = state.agents.map(a => `id:${a.id}, name:${a.name}, role:${a.role}`).join(" | ");
+    const raw = await callAI(
+      `أنت محرك اجتماع حي. الحاضرون: ${roster}. اجعل 3 موظفين مناسبين يردوا على الريس بالمصري. ارجع JSON فقط: {"responses":[{"id":"...","msg":"..."}]}`,
+      txt, true
+    );
+    for (const r of (JSON.parse(raw).responses || [])) {
+      const ag = state.agents.find(x => x.id === r.id) || state.agents[0];
+      state.meetingHistory.push({ name: ag.name, color: ag.color, text: r.msg });
+      renderMeeting();
+    }
+  } catch (err) {
+    state.meetingHistory.push({ name: "تنبيه", color: "#ef4444", text: "⚠️ " + err.message });
+    renderMeeting();
+  } finally { btn.disabled = false; btn.textContent = "تحدث"; }
+}
+
+// ==========================================================
+// 6. TASKS, POSTERS & REELS
+// ==========================================================
+function handleShotUpload(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    state.uploadedShot = r.result;
+    document.getElementById("shotBadge").classList.remove("hidden");
+    showToast("📸 تم إرفاق سكرين شوت EduTrack!");
+  };
+  r.readAsDataURL(f);
+}
+
+async function buildPoster(headline, subtitle, bullets = [], themeKey = "royal", layout = "mockup") {
+  const c = document.getElementById("posterCanvas");
+  const ctx = c.getContext("2d");
+  const themes = {
+    royal:    { b1: "#0b132b", b2: "#1d4ed8", b3: "#2563eb", ac: "#38bdf8", cta: "#10b981" },
+    midnight: { b1: "#09090b", b2: "#18181b", b3: "#27272a", ac: "#fbbf24", cta: "#f59e0b" },
+    emerald:  { b1: "#022c22", b2: "#065f46", b3: "#059669", ac: "#34d399", cta: "#0f172a" },
+    purple:   { b1: "#1e1b4b", b2: "#5b21b6", b3: "#7c3aed", ac: "#f472b6", cta: "#10b981" }
+  };
+  const t = themes[themeKey] || themes.royal;
+  const g = ctx.createLinearGradient(0, 0, 1080, 1080);
+  g.addColorStop(0, t.b1); g.addColorStop(0.55, t.b2); g.addColorStop(1, t.b3);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.beginPath(); ctx.roundRect(350, 50, 380, 58, 29); ctx.fill();
+  ctx.fillStyle = t.ac; ctx.font = "900 28px Cairo, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`✦ ${state.brandName} Pro ✦`, 540, 88);
+
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 58px Cairo, sans-serif";
+  wrapText(ctx, headline, 540, 200, 920, 76);
+
+  if (layout === "mockup" && state.uploadedShot) {
+    await new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(100, 355, 880, 470, 24); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.roundRect(114, 395, 852, 416, 14); ctx.clip();
+        ctx.drawImage(img, 114, 395, 852, 416); ctx.restore(); res();
+      };
+      img.onerror = res; img.src = state.uploadedShot;
+    });
+  } else if (layout === "checklist") {
+    const items = bullets.length >= 2 ? bullets.slice(0, 3) : ["حضور وغياب بالباركود أوفلاين وأونلاين", "إشعارات واتساب تلقائية لولي الأمر", "إدارة مالية شاملة وتقارير أرباح"];
+    items.forEach((it, idx) => {
+      const y = 380 + idx * 140;
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.roundRect(95, y, 890, 112, 22); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 32px Cairo, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("✓ " + it.slice(0, 42), 540, y + 68);
+    });
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.roundRect(95, 450, 890, 300, 28); ctx.fill();
+    ctx.fillStyle = "#f1f5f9"; ctx.font = "700 36px Cairo, sans-serif"; ctx.textAlign = "center";
+    wrapText(ctx, subtitle, 540, 550, 800, 62);
+  }
+
+  ctx.fillStyle = t.cta; ctx.beginPath(); ctx.roundRect(160, 900, 760, 108, 54); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 36px Cairo, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("احجز نسختك الآن واتساب: 01288599712", 540, 967);
+  return c.toDataURL("image/png");
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = (text || "").split(" "); let line = "", cy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + " ";
+    if (ctx.measureText(test).width > maxWidth && i > 0) { ctx.fillText(line.trim(), x, cy); line = words[i] + " "; cy += lineHeight; }
+    else line = test;
+  }
+  ctx.fillText(line.trim(), x, cy);
+}
+
+async function createStudioPost(customTopic) {
+  const topic = customTopic || document.getElementById("studioTopic").value.trim() || "ميزة الحضور بالباركود وإشعارات الواتساب لولي الأمر";
+  showToast("⏳ م/ عمر وم/ زياد بيجهزوا البوست والبوستر...");
+  try {
+    const raw = await callAI(
+      `أنت كوبي رايتر محترف. ارجع JSON فقط: {"title":"عنوان خاطف للبوستر (5 كلمات)","sub":"سطرين للبوستر","bullets":["ميزة 1","ميزة 2","ميزة 3"],"body":"نص بوست فيسبوك احترافي بالمصري"}`,
+      `الموضوع: ${topic}`, true
+    );
+    const p = JSON.parse(raw);
+    const img = await buildPoster(p.title, p.sub, p.bullets || [], document.getElementById("posterTheme").value, document.getElementById("posterLayout").value);
+    state.drafts.unshift({ id: "d-" + Date.now(), type: "post", title: p.title, body: p.body, imageUrl: img, status: "pending" });
+    persist(); renderAll();
+    showToast("✅ البوست والبوستر نزلوا في «بانتظار موافقتي» والاستوديو!");
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+async function createStudioReel() {
+  const topic = document.getElementById("studioTopic").value.trim() || "إزاي EduTrack بيوفر للمدرس ساعتين يومياً";
+  showToast("⏳ م/ يارا بتكتب سكريبت الريلز...");
+  try {
+    const raw = await callAI(
+      `أنت مخرجة ريلز. ارجع JSON فقط: {"title":"عنوان الريلز","body":"الكابشن","scenes":[{"time":"0:00-0:03","visual":"المشهد","voice":"الكلام بالمصري"}]}`,
+      `الموضوع: ${topic}`, true
+    );
+    const r = JSON.parse(raw);
+    state.drafts.unshift({ id: "r-" + Date.now(), type: "reel", title: r.title, body: r.body, scenes: r.scenes || [], status: "pending" });
+    persist(); renderAll();
+    showToast("🎬 سكريبت الريلز جاهز!");
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+async function assignCustomTask() {
+  const agId = document.getElementById("taskAssignee").value;
+  const title = document.getElementById("taskTitle").value.trim();
+  const details = document.getElementById("taskDetails").value.trim();
+  const type = document.getElementById("taskType").value;
+  const ag = state.agents.find(a => a.id === agId);
+  if (!ag || !title) return showToast("اختار موظف واكتب عنوان التاسك.");
+
+  const btn = document.getElementById("assignTaskBtn");
+  btn.disabled = true; btn.textContent = `⏳ ${ag.name} شغال على التاسك...`;
+  try {
+    if (type === "post_poster") {
+      await createStudioPost(`${title} ${details}`);
+      state.tasks.unshift({ id: "t-" + Date.now(), agentName: ag.name, color: ag.color, title, output: "✅ تم تسليم البوست والبوستر في تبويب «بانتظار موافقتي» والاستوديو!" });
+    } else {
+      const out = await callAI(`أنت ${ag.name} (${ag.role}). مهاراتك: ${(ag.skills||[]).join("، ")}. نفّذ التاسك باحترافية عالية بالمصري.`, `${title}\n${details}`);
+      state.tasks.unshift({ id: "t-" + Date.now(), agentName: ag.name, color: ag.color, title, output: out });
+    }
+    ag.tasksDone = (ag.tasksDone || 0) + 1;
+    document.getElementById("taskTitle").value = ""; document.getElementById("taskDetails").value = "";
+    persist(); renderAll();
+    showToast(`✅ ${ag.name} سلّم التاسك!`);
+  } catch (err) { showToast("⚠️ " + err.message); }
+  finally { btn.disabled = false; btn.textContent = "🚀 إسناد وتشغيل الموظف فوراً"; }
+}
+
+// ==========================================================
+// 7. HR, TRAINER (SKILLS), GUARDRAILS & FACEBOOK
+// ==========================================================
+async function trainEmployeeSkill(agentId) {
+  const ag = state.agents.find(a => a.id === agentId);
+  if (!ag) return;
+  showToast(`⏳ أ/ نور (المدربة) بتدرّب ${ag.name} على مهارة جديدة...`);
+  try {
+    const raw = await callAI(
+      `أنتِ أ/ نور مدربة مهارات AI. اقترحي مهارة واحدة عملية جديدة ومحددة جداً تناسب وظيفة الموظف لتطوير EduTrack. ارجعي JSON فقط: {"skill":"اسم المهارة في 3 كلمات"}`,
+      `الموظف: ${ag.name} (${ag.role}). مهاراته الحالية: ${(ag.skills||[]).join("، ")}`, true
+    );
+    const sk = JSON.parse(raw).skill || "تحسين التحويلات";
+    ag.skills = ag.skills || [];
+    if (!ag.skills.includes(sk)) ag.skills.push(sk);
+    persist(); renderAll();
+    showToast(`🎓 أ/ نور درّبت ${ag.name} على مهارة: «${sk}»!`);
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+async function analyzeCompanyNeeds() {
+  showToast("⏳ أ/ سارة بتحلّل هيكل الشركة...");
+  try {
+    const names = state.agents.map(a => `${a.name} (${a.role})`).join("، ");
+    const raw = await callAI(
+      `أنتِ أ/ سارة HR. الفريق الحالي: ${names}. اقترحي 2 مرشحين بأسماء جديدة تماماً لوظائف ناقصة في EduTrack. ارجعي JSON فقط: {"candidates":[{"name":"م/ اسم جديد","role":"الوظيفة","dept":"content"|"community"|"growth","color":"#10b981","reason":"ليه محتاجينه"}]}`,
+      "مين أهم 2 ناقصين في الشركة؟", true
+    );
+    state.candidates = JSON.parse(raw).candidates || [];
+    renderAll();
+    showToast("✨ تم ترشيح الوظائف الناقصة! تقدر توافق عليهم من هنا أو من «بانتظار موافقتي».");
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+async function askSaraCandidates() {
+  const need = document.getElementById("hrNeedInput").value.trim();
+  if (!need) return showToast("اكتب التخصص المطلوب الأول.");
+  showToast("⏳ أ/ سارة بتجهّز المرشحين...");
+  try {
+    const raw = await callAI(
+      `أنتِ أ/ سارة HR. اقترحي 2 مرشحين مصريين بأسماء جديدة. ارجعي JSON فقط: {"candidates":[{"name":"م/ اسم جديد","role":"الوظيفة","dept":"content"|"community"|"growth","color":"#06b6d4","reason":"نقطة القوة"}]}`,
+      need, true
+    );
+    state.candidates = JSON.parse(raw).candidates || [];
+    renderAll();
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+function approveCandidate(idx) {
+  const c = state.candidates[idx];
+  if (!c) return;
+  const gx = Math.floor(Math.random() * 6) + 1;
+  const gy = Math.floor(Math.random() * 4) + 3;
+  state.agents.push({ id: "e-" + Date.now(), name: c.name, role: c.role, dept: c.dept || "content", color: c.color || "#10b981", gx, gy, skills: [c.role], tasksDone: 0, core: false });
+  state.candidates.splice(idx, 1);
+  persist(); renderAll();
+  showToast(`🎉 تم تعيين ${c.name} ونزل في المكتب الـ 2.5D!`);
+}
+
+function fireEmployee(id) {
+  const ag = state.agents.find(a => a.id === id);
+  if (!ag || ag.core) return showToast("لا يمكن طرد الإدارة الأساسية.");
+  if (!confirm(`طرد ${ag.name}؟`)) return;
+  state.agents = state.agents.filter(a => a.id !== id);
+  persist(); renderAll();
+  showToast(`🚪 تم طرد ${ag.name}.`);
+}
+
+function addGuardrail() {
+  const inp = document.getElementById("newRuleInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.rules.push(txt);
+  inp.value = "";
+  persist(); renderAll();
+  showToast("🛡️ تم إضافة القاعدة وتعميمها على كل الموظفين!");
+}
+function removeRule(idx) { state.rules.splice(idx, 1); persist(); renderAll(); }
+
+async function syncFacebookData() {
+  if (!state.metaToken || !state.pageId) { openSettings(); return showToast("ضيف Meta Token الأول."); }
+  showToast("⏳ جاري مزامنة فيسبوك...");
+  try {
+    const m = await (await fetch(`https://graph.facebook.com/v21.0/${state.pageId}?fields=followers_count,fan_count&access_token=${encodeURIComponent(state.metaToken)}`)).json();
+    if (m.error) throw new Error(m.error.message);
+    state.metrics.followers = m.followers_count || 0; state.metrics.fans = m.fan_count || 0;
+    const p = await (await fetch(`https://graph.facebook.com/v21.0/${state.pageId}/published_posts?limit=10&fields=id,comments.limit(10){id,from,message}&access_token=${encodeURIComponent(state.metaToken)}`)).json();
+    if (!p.error && Array.isArray(p.data)) {
+      state.metrics.posts = p.data.length;
+      const list = [];
+      p.data.forEach(post => (post.comments?.data || []).forEach(c => {
+        if (c.from?.id !== state.pageId) list.push({ id: c.id, author: c.from?.name || "مستخدم", message: c.message || "", replied: false });
+      }));
+      state.comments = list;
+    }
+    renderAll(); showToast("✅ تم تحديث أرقام وكومنتات فيسبوك!");
+  } catch (err) { showToast("⚠️ " + err.message); }
+}
+
+async function publishDraft(id) {
+  const d = state.drafts.find(x => x.id === id);
+  if (!d || !state.metaToken) return showToast("تأكد من ربط Meta Token أولاً.");
+  showToast("⏳ جاري النشر على بيدج EduTrack...");
+  try {
+    let data;
+    if (d.imageUrl && d.imageUrl.startsWith("data:image")) {
+      const form = new FormData();
+      form.append("source", await (await fetch(d.imageUrl)).blob(), "poster.png");
+      form.append("caption", d.body);
+      form.append("access_token", state.metaToken);
+      data = await (await fetch(`https://graph.facebook.com/v21.0/${state.pageId}/photos`, { method: "POST", body: form })).json();
+    } else {
+      data = await (await fetch(`https://graph.facebook.com/v21.0/${state.pageId}/feed`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: d.body, access_token: state.metaToken })
+      })).json();
+    }
+    if (data.error) throw new Error(data.error.message);
+    d.status = "published"; persist(); renderAll();
+    showToast("✅ تم النشر على فيسبوك بنجاح!");
+  } catch (err) { showToast("❌ " + err.message); }
+}
+
+async function replyComment(id) {
+  const c = state.comments.find(x => x.id === id);
+  if (!c) return;
+  showToast(`⏳ أ/ سلمى بترد على ${c.author}...`);
+  try {
+    const rep = await callAI("أنتِ أ/ سلمى خدمة عملاء. ردي في سطرين بالمصري.", `كومنت من ${c.author}: ${c.message}`);
+    const data = await (await fetch(`https://graph.facebook.com/v21.0/${c.id}/comments`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: rep.trim(), access_token: state.metaToken })
+    })).json();
+    if (data.error) throw new Error(data.error.message);
+    c.replied = true; c.replyText = rep.trim(); renderAll();
+    showToast("✅ تم الرد على الكومنت لايف!");
+  } catch (err) { showToast("❌ " + err.message); }
+}
+
+// ==========================================================
+// 8. NAVIGATION, RENDERING & SETTINGS
+// ==========================================================
+function switchTab(tab) {
+  ["office", "waiting", "tasks", "studio", "company"].forEach(t => {
+    document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("dtab-" + t)?.classList.toggle("active", t === tab);
+    document.getElementById("mtab-" + t)?.classList.toggle("active", t === tab);
+  });
+}
+
+function switchCompSub(sub) {
+  ["hr", "rules", "fb"].forEach(s => {
+    document.getElementById("cview-" + s).classList.toggle("hidden", s !== sub);
+    const b = document.getElementById("csub-" + s);
+    b.className = s === sub
+      ? "csub-btn shrink-0 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-extrabold text-white"
+      : "csub-btn shrink-0 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-extrabold";
+  });
+}
+
+function renderAll() {
+  document.getElementById("hdrBrand").textContent = state.brandName;
+  document.getElementById("hdrCount").textContent = state.agents.length;
+  document.getElementById("hdrAi").textContent = state.provider === "groq" ? "Groq" : "Gemini";
+  document.getElementById("fbDot").className = state.metaToken ? "h-2 w-2 rounded-full bg-emerald-500 shrink-0" : "h-2 w-2 rounded-full bg-amber-500 shrink-0";
+
+  const pendingDrafts = state.drafts.filter(d => d.status === "pending");
+  const pendingComments = state.comments.filter(c => !c.replied);
+  const waitTotal = pendingDrafts.length + state.candidates.length + pendingComments.length;
+  document.querySelectorAll(".cnt-waiting").forEach(el => el.textContent = waitTotal);
+  document.querySelectorAll(".cnt-tasks").forEach(el => el.textContent = state.tasks.length);
+
+  // Horizontal Agent Strip (Mobile Tap!)
+  document.getElementById("agentStrip").innerHTML = state.agents.map(a => `
+    <button onclick="openDirectChat('${a.id}')" class="shrink-0 flex items-center gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] px-3.5 py-2.5 text-right shadow-sm active:scale-95 transition">
+      <span class="flex h-9 w-9 items-center justify-center rounded-xl text-white font-black text-xs" style="background:${a.color}">${a.name.split(" ")[1]?.[0] || a.name[0]}</span>
+      <div>
+        <p class="text-xs font-black">${a.name}</p>
+        <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">${a.role}</p>
+      </div>
+    </button>
+  `).join("");
+
+  // Waiting for Me Unified Queue
+  const wBox = document.getElementById("waitingList");
+  const wItems = [];
+  pendingDrafts.forEach(d => wItems.push(`
+    <div class="rounded-2xl border border-blue-200 dark:border-blue-900 bg-white dark:bg-[#0f172a] p-4 space-y-2.5">
+      <span class="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-500">🎨 بوست جاهز للنشر</span>
+      ${d.imageUrl ? `<img src="${d.imageUrl}" class="w-full max-h-64 object-contain rounded-xl bg-slate-900" />` : ""}
+      <h4 class="text-sm font-black">${d.title}</h4>
+      <p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${d.body}</p>
+      <button onclick="publishDraft('${d.id}')" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white">✅ موافقة ونشر على فيسبوك الآن</button>
+    </div>
+  `));
+  state.candidates.forEach((c, idx) => wItems.push(`
+    <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-white dark:bg-[#0f172a] p-4 space-y-2">
+      <span class="rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-400">👤 ترشيح تعيين من أ/ سارة</span>
+      <h4 class="text-sm font-black">${c.name} — ${c.role}</h4>
+      <p class="text-xs text-slate-500 dark:text-slate-400">${c.reason || ""}</p>
+      <button onclick="approveCandidate(${idx})" class="w-full rounded-xl bg-indigo-600 py-2 text-xs font-extrabold text-white">✅ موافقة وتعيين في المكتب</button>
+    </div>
+  `));
+  pendingComments.forEach(c => wItems.push(`
+    <div class="rounded-2xl border border-cyan-200 dark:border-cyan-900 bg-white dark:bg-[#0f172a] p-4 space-y-2">
+      <span class="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-400">💬 كومنت منتظر الرد</span>
+      <p class="text-xs font-black">${c.author}: <span class="font-semibold text-slate-600 dark:text-slate-300">${c.message}</span></p>
+      <button onclick="replyComment('${c.id}')" class="w-full rounded-xl bg-cyan-600 py-2 text-xs font-extrabold text-white">✨ موافقة ورد أ/ سلمى بالـ AI</button>
+    </div>
+  `));
+  wBox.innerHTML = wItems.length ? wItems.join("") : `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-xs font-bold text-slate-400">مفيش حاجة مستنية موافقتك حالياً! كل الأمور تمام ✓</div>`;
+
+  // Tasks
+  document.getElementById("taskAssignee").innerHTML = state.agents.map(a => `<option value="${a.id}">${a.name} — ${a.role}</option>`).join("");
+  document.getElementById("tasksFeed").innerHTML = state.tasks.length
+    ? state.tasks.map(t => `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 border-r-4" style="border-right-color:${t.color}"><div class="flex justify-between"><span class="text-xs font-black" style="color:${t.color}">${t.agentName}</span><span class="text-[10px] text-emerald-500 font-bold">تم التسليم ✓</span></div><h4 class="mt-1 text-sm font-black">${t.title}</h4><div class="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 dark:bg-slate-900 p-3 text-xs leading-6">${t.output}</div></div>`).join("")
+    : `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-xs font-bold text-slate-400">لسه مفيش تاسكات مخصصة.</div>`;
+
+  // Studio
+  document.getElementById("studioGrid").innerHTML = state.drafts.map(d => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 space-y-2.5">
+      <div class="flex justify-between text-[10px] font-extrabold"><span class="text-purple-500">${d.type === "reel" ? "🎬 ريلز" : "🎨 بوستر"}</span><span class="${d.status === "published" ? "text-emerald-500" : "text-amber-500"}">${d.status === "published" ? "منشور ✓" : "بانتظار الاعتماد"}</span></div>
+      ${d.imageUrl ? `<img src="${d.imageUrl}" class="w-full rounded-xl" />` : ""}
+      <h4 class="text-sm font-black">${d.title}</h4>
+      <p class="whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-300">${d.body}</p>
+      ${d.status === "pending" && d.type === "post" ? `<button onclick="publishDraft('${d.id}')" class="w-full rounded-xl bg-emerald-600 py-2 text-xs font-extrabold text-white">✅ نشر على فيسبوك</button>` : ""}
+    </div>
+  `).join("");
+
+  // HR & Trainer
+  document.getElementById("hrCandidatesBox").innerHTML = state.candidates.map((c, i) => `
+    <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 flex items-center justify-between gap-2">
+      <div><p class="text-xs font-black">${c.name} — ${c.role}</p><p class="text-[11px] text-slate-500">${c.reason || ""}</p></div>
+      <button onclick="approveCandidate(${i})" class="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-extrabold text-white">✅ تعيين</button>
+    </div>
+  `).join("");
+
+  document.getElementById("hrTeamGrid").innerHTML = state.agents.map(a => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-3.5 space-y-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl text-white font-black text-xs shrink-0" style="background:${a.color}">${a.name.split(" ")[1]?.[0] || a.name[0]}</span>
+        <div class="min-w-0"><p class="text-xs font-black truncate">${a.name}</p><p class="text-[11px] text-slate-500 truncate">${a.role}</p></div>
+      </div>
+      <div class="flex flex-wrap gap-1">${(a.skills || []).map(s => `<span class="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-500">⚡ ${s}</span>`).join("")}</div>
+      <div class="flex gap-1.5">
+        <button onclick="openDirectChat('${a.id}')" class="flex-1 rounded-xl bg-blue-500/10 py-1.5 text-[11px] font-extrabold text-blue-500">💬 شات</button>
+        <button onclick="trainEmployeeSkill('${a.id}')" class="flex-1 rounded-xl bg-pink-500/10 py-1.5 text-[11px] font-extrabold text-pink-500">🎓 درّبه</button>
+        ${!a.core ? `<button onclick="fireEmployee('${a.id}')" class="rounded-xl bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-500">🚪 طرد</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+
+  // Guardrails
+  document.getElementById("rulesList").innerHTML = state.rules.map((r, i) => `
+    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold">
+      <span>🛡️ ${r}</span>
+      <button onclick="removeRule(${i})" class="text-rose-500 font-bold">✕</button>
+    </div>
+  `).join("");
+
+  // Facebook Stats & Comments
+  document.getElementById("stFollowers").textContent = state.metrics.followers;
+  document.getElementById("stFans").textContent = state.metrics.fans;
+  document.getElementById("stPosts").textContent = state.metrics.posts;
+  document.getElementById("stComments").textContent = state.comments.length;
+  document.getElementById("fbCommentsBox").innerHTML = state.comments.map(c => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-3.5 space-y-2">
+      <div class="flex justify-between"><span class="text-xs font-black">${c.author}</span><span class="text-[10px] font-bold ${c.replied ? "text-emerald-500" : "text-rose-500"}">${c.replied ? "تم الرد ✓" : "منتظر"}</span></div>
+      <p class="text-xs">${c.message}</p>
+      ${c.replied ? `<p class="rounded-xl bg-emerald-500/10 p-2 text-[11px] text-emerald-500"><b>الرد:</b> ${c.replyText}</p>` : `<button onclick="replyComment('${c.id}')" class="rounded-xl bg-cyan-600 px-3 py-1.5 text-[11px] font-extrabold text-white">✨ رد بالـ AI</button>`}
+    </div>
+  `).join("");
+}
+
+function toggleProv() {
+  const g = document.getElementById("cfgProvider").value === "groq";
+  document.getElementById("boxGroqKey").classList.toggle("hidden", !g);
+  document.getElementById("boxGroqModel").classList.toggle("hidden", !g);
+  document.getElementById("boxGeminiKey").classList.toggle("hidden", g);
+  document.getElementById("boxGeminiModel").classList.toggle("hidden", g);
+}
+function openSettings() {
+  document.getElementById("cfgProvider").value = state.provider;
+  document.getElementById("cfgGroqKey").value = state.groqKey;
+  document.getElementById("cfgGroqModel").value = state.groqModel;
+  document.getElementById("cfgGeminiKey").value = state.geminiKey;
+  document.getElementById("cfgGeminiModel").value = state.geminiModel;
+  document.getElementById("cfgPageId").value = state.pageId;
+  document.getElementById("cfgBrandName").value = state.brandName;
+  document.getElementById("cfgMetaToken").value = state.metaToken;
+  document.getElementById("cfgBrandInfo").value = state.brandInfo;
+  toggleProv();
+  const m = document.getElementById("settingsModal"); m.classList.remove("hidden"); m.classList.add("flex");
+}
+function closeSettings() { const m = document.getElementById("settingsModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
+function saveSettings() {
+  state.provider = document.getElementById("cfgProvider").value;
+  state.groqKey = document.getElementById("cfgGroqKey").value.trim();
+  state.groqModel = document.getElementById("cfgGroqModel").value;
+  state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
+  state.geminiModel = document.getElementById("cfgGeminiModel").value;
+  state.pageId = document.getElementById("cfgPageId").value.trim();
+  state.brandName = document.getElementById("cfgBrandName").value.trim() || "EduTrack";
+  state.metaToken = document.getElementById("cfgMetaToken").value.trim();
+  state.brandInfo = document.getElementById("cfgBrandInfo").value.trim();
+  ["provider","groqKey","groqModel","geminiKey","geminiModel","pageId","brandName","metaToken","brandInfo"].forEach(k => localStorage.setItem("aos_" + k, state[k]));
+  closeSettings(); renderAll(); showToast("✅ تم حفظ الإعدادات!");
+}
+
+startIsoOffice();
+renderAll();
+</script>
+</body>
+</html>
